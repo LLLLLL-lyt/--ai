@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>贪吃蛇大作战</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 加入界面 -->
+    <div id="joinScreen" class="screen">
+      <div class="logo">
+        <h1>🐍 贪吃蛇大作战</h1>
+        <p>多人实时对战 · 80x60 大地图</p>
+      </div>
+      <div class="joinForm">
+        <input type="text" id="nameInput" placeholder="输入你的昵称..." maxlength="10" autocomplete="off">
+        <button id="joinBtn">加入战斗</button>
+        <p class="hint">使用 方向键/WASD 移动 | 空格键 加速</p>
+      </div>
+      <div class="rules">
+        <h3>游戏规则</h3>
+        <ul>
+          <li>吃食物 🍎 增加长度和分数</li>
+          <li>撞墙、撞自己或撞其他蛇 💀 淘汰</li>
+          <li>按空格键加速冲刺（会消耗长度）</li>
+          <li>坚持到最后即可获胜 🏆</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 游戏界面 -->
+    <div id="gameScreen" class="screen hidden">
+      <div id="gameLayout">
+        <!-- 左侧：画布 -->
+        <div id="leftPanel">
+          <!-- 计分板 -->
+          <div id="scoreboard">
+            <div id="scoreList"></div>
+          </div>
+          <!-- 画布容器 -->
+          <div id="canvasContainer">
+            <canvas id="gameCanvas"></canvas>
+            <div id="deathOverlay" class="hidden">
+              <div class="deathMsg">
+                <h2>你被淘汰了！</h2>
+                <p id="deathScore"></p>
+                <p id="deathRank"></p>
+                <div class="deathBtns">
+                  <button id="continueBtn">继续游戏</button>
+                  <button id="returnBtn">返回大厅</button>
+                </div>
+              </div>
+            </div>
+            <div id="winOverlay" class="hidden">
+              <div class="winMsg">
+                <h2>🏆 胜利！</h2>
+                <p id="winScore"></p>
+                <p>你是最后的幸存者！</p>
+                <button id="restartWinBtn">再来一局</button>
+              </div>
+            </div>
+          </div>
+          <!-- 操作提示 -->
+          <div id="controls">
+            <span class="key">↑↓←→</span> 移动 &nbsp;|&nbsp;
+            <span class="key">空格</span> 加速
+          </div>
+        </div>
+
+        <!-- 右侧：排行榜 -->
+        <div id="rightPanel">
+          <div id="leaderboardPanel">
+            <h3>🏆 排行榜</h3>
+            <div id="lbTabs">
+              <button class="lbTabBtn active" data-sort="live">对局排名</button>
+              <button class="lbTabBtn" data-sort="totalScore">总积分</button>
+              <button class="lbTabBtn" data-sort="highScore">最高分</button>
+              <button class="lbTabBtn" data-sort="kills">击杀</button>
+              <button class="lbTabBtn" data-sort="games">场次</button>
+            </div>
+            <div id="lbTable">
+              <div class="lbHeader">
+                <span>#</span><span>玩家</span><span>数据</span>
+              </div>
+              <div id="lbBody"></div>
+            </div>
+            <div id="lbMe"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

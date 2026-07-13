@@ -1,0 +1,400 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #1a1a2e;
+  color: #eee;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#app {
+  width: 100%;
+  max-width: 1100px;
+}
+
+.hidden { display: none !important; }
+
+/* ==================== 加入界面 ==================== */
+.screen {
+  text-align: center;
+  padding: 20px;
+}
+
+.logo h1 {
+  font-size: 2.6em;
+  color: #4CAF50;
+  margin-bottom: 5px;
+  text-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
+}
+
+.logo p {
+  color: #888;
+  font-size: 1.1em;
+  margin-bottom: 30px;
+}
+
+.joinForm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.joinForm input {
+  width: 260px;
+  padding: 12px 16px;
+  font-size: 1.05em;
+  border: 2px solid #333;
+  border-radius: 8px;
+  background: #16213e;
+  color: #eee;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.joinForm input:focus {
+  border-color: #4CAF50;
+}
+
+.joinForm button {
+  width: 260px;
+  padding: 12px;
+  font-size: 1.1em;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  background: #4CAF50;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.joinForm button:hover { background: #43A047; }
+.joinForm button:active { transform: scale(0.97); }
+
+.hint {
+  color: #666;
+  font-size: 0.9em;
+  margin-top: 5px;
+}
+
+.rules {
+  background: #16213e;
+  border-radius: 10px;
+  padding: 18px 24px;
+  display: inline-block;
+  text-align: left;
+  max-width: 400px;
+}
+
+.rules h3 {
+  color: #FF9800;
+  margin-bottom: 8px;
+  font-size: 1em;
+}
+
+.rules ul { list-style: none; }
+
+.rules li {
+  padding: 4px 0;
+  color: #aaa;
+  font-size: 0.9em;
+}
+
+/* ==================== 游戏界面 ==================== */
+#gameScreen {
+  padding: 10px;
+}
+
+#gameLayout {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* 左侧面板 */
+#leftPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+#scoreboard {
+  width: 100%;
+}
+
+#scoreList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.scoreItem {
+  background: #16213e;
+  border-radius: 6px;
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85em;
+}
+
+.scoreItem .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.scoreItem.dead {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+#canvasContainer {
+  position: relative;
+  border: 2px solid #333;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+#gameCanvas {
+  display: block;
+  background: #0f0f23;
+}
+
+#deathOverlay, #winOverlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.deathMsg, .winMsg {
+  text-align: center;
+  background: #1a1a2e;
+  border-radius: 12px;
+  padding: 30px 40px;
+  border: 2px solid #444;
+}
+
+.winMsg { border-color: #FFD700; }
+
+.deathMsg h2, .winMsg h2 {
+  font-size: 1.8em;
+  margin-bottom: 12px;
+}
+
+.deathMsg h2 { color: #f44336; }
+.winMsg h2 { color: #FFD700; }
+
+.deathMsg p, .winMsg p {
+  color: #aaa;
+  margin-bottom: 8px;
+}
+
+.deathMsg button, .winMsg button {
+  padding: 10px 20px;
+  font-size: 0.95em;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.deathBtns {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+  justify-content: center;
+}
+
+#continueBtn {
+  background: #4CAF50;
+  color: #fff;
+}
+
+#continueBtn:hover {
+  background: #43A047;
+}
+
+#returnBtn {
+  background: #555;
+  color: #ddd;
+}
+
+#returnBtn:hover {
+  background: #777;
+}
+
+#controls {
+  color: #555;
+  font-size: 0.85em;
+}
+
+.key {
+  background: #333;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 0.85em;
+  border: 1px solid #555;
+}
+
+/* ==================== 右侧排行榜面板 ==================== */
+#rightPanel {
+  flex-shrink: 0;
+  width: 220px;
+}
+
+#leaderboardPanel {
+  background: #16213e;
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid #2a2a4a;
+}
+
+#leaderboardPanel h3 {
+  font-size: 1em;
+  text-align: center;
+  color: #FFD700;
+  margin-bottom: 10px;
+}
+
+#lbTabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.lbTabBtn {
+  flex: 1;
+  padding: 4px 1px;
+  font-size: 0.65em;
+  border: 1px solid #333;
+  border-radius: 4px;
+  background: #1a1a2e;
+  color: #aaa;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lbTabBtn.active {
+  background: #4CAF50;
+  color: #fff;
+  border-color: #4CAF50;
+}
+
+.lbTabBtn:hover:not(.active) {
+  border-color: #4CAF50;
+  color: #4CAF50;
+}
+
+.lbHeader {
+  display: flex;
+  padding: 4px 8px;
+  font-size: 0.7em;
+  color: #666;
+  border-bottom: 1px solid #2a2a4a;
+  margin-bottom: 4px;
+}
+
+.lbHeader span:nth-child(1) { width: 24px; text-align: center; }
+.lbHeader span:nth-child(2) { flex: 1; }
+.lbHeader span:nth-child(3) { width: 50px; text-align: right; }
+
+#lbBody {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.lbRow {
+  display: flex;
+  padding: 4px 8px;
+  font-size: 0.75em;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+
+.lbRow:hover { background: #2a2a4a; }
+
+.lbRow.lbMe {
+  background: rgba(76, 175, 80, 0.15);
+  font-weight: bold;
+}
+
+.lbRow.lbTop1 { color: #FFD700; }
+.lbRow.lbTop2 { color: #C0C0C0; }
+.lbRow.lbTop3 { color: #CD7F32; }
+
+.lbRank { width: 24px; text-align: center; flex-shrink: 0; }
+.lbDot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.lbName { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lbVal { min-width: 40px; text-align: right; color: #aaa; flex-shrink: 0; }
+.lbKills { color: #f44336; font-size: 0.8em; flex-shrink: 0; }
+.lbDead { font-size: 0.8em; flex-shrink: 0; }
+.lbEmpty { text-align: center; color: #666; padding: 20px; font-size: 0.85em; }
+
+.lbRow.lbMe .lbVal { color: #4CAF50; }
+
+#lbMe {
+  margin-top: 8px;
+  padding: 8px;
+  background: #1a1a2e;
+  border-radius: 6px;
+  font-size: 0.7em;
+  color: #aaa;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  justify-content: center;
+}
+
+#lbMe strong { color: #4CAF50; }
+
+/* ==================== 响应式 ==================== */
+@media (max-width: 900px) {
+  #gameLayout {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #rightPanel {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  #leaderboardPanel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #leaderboardPanel h3 { width: 100%; margin: 0; }
+  #lbTabs { width: 100%; }
+  #lbTable { flex: 1; }
+  #lbMe { width: 100%; }
+}
+
+@media (max-width: 600px) {
+  .logo h1 { font-size: 1.8em; }
+  .joinForm input, .joinForm button { width: 220px; }
+  #gameCanvas { max-width: 100%; height: auto; }
+}
