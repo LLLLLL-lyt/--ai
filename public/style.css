@@ -12,6 +12,15 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  overscroll-behavior: none;   /* 防止移动端下拉刷新/回弹 */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 小屏上让内容从顶部开始排列，避免居中导致顶部被裁切 */
+@media (max-width: 600px) {
+  body {
+    align-items: flex-start;
+  }
 }
 
 #app {
@@ -172,6 +181,8 @@ body {
 #gameCanvas {
   display: block;
   background: #0f0f23;
+  touch-action: none;        /* 禁用浏览器默认手势，交由 JS 处理 */
+  -webkit-tap-highlight-color: transparent;
 }
 
 #deathOverlay, #winOverlay {
@@ -217,6 +228,17 @@ body {
   transition: all 0.2s;
 }
 
+.deathMsg button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.respawnCountdown {
+  color: #FF9800;
+  font-size: 0.9em;
+  margin: 6px 0 0;
+}
+
 .deathBtns {
   display: flex;
   gap: 12px;
@@ -245,6 +267,47 @@ body {
 #controls {
   color: #555;
   font-size: 0.85em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.controlHint { color: #777; }
+
+/* 默认：显示桌面提示，隐藏手机提示 */
+.mobile-only { display: none; }
+.desktop-only { display: inline; }
+
+/* 触摸设备：显示手机提示，隐藏桌面提示 */
+@media (hover: none) and (pointer: coarse) {
+  .desktop-only { display: none; }
+  .mobile-only { display: inline; }
+}
+
+#boostBtn {
+  padding: 8px 18px;
+  font-size: 0.95em;
+  font-weight: bold;
+  border: 2px solid #FF9800;
+  border-radius: 8px;
+  background: #2a2a4a;
+  color: #FF9800;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  transition: background 0.1s, transform 0.1s;
+}
+
+#boostBtn:hover { background: #3a3a5a; }
+#boostBtn:active,
+#boostBtn.active {
+  background: #FF9800;
+  color: #fff;
+  transform: scale(0.96);
 }
 
 .key {
@@ -277,14 +340,16 @@ body {
 
 #lbTabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin-bottom: 8px;
 }
 
 .lbTabBtn {
-  flex: 1;
-  padding: 4px 1px;
-  font-size: 0.65em;
+  flex: 1 1 calc(33.333% - 4px);
+  min-width: 0;
+  padding: 4px 2px;
+  font-size: 0.72em;
   border: 1px solid #333;
   border-radius: 4px;
   background: #1a1a2e;
@@ -395,6 +460,27 @@ body {
 
 @media (max-width: 600px) {
   .logo h1 { font-size: 1.8em; }
-  .joinForm input, .joinForm button { width: 220px; }
-  #gameCanvas { max-width: 100%; height: auto; }
+  .logo p { font-size: 0.95em; margin-bottom: 18px; }
+  .joinForm input, .joinForm button { width: 80%; max-width: 260px; }
+  #gameScreen { padding: 6px; }
+  #gameLayout { gap: 6px; }
+  /* 让 canvas 完整适配手机宽度 */
+  #canvasContainer { width: 100%; max-width: 100vw; }
+  #gameCanvas {
+    width: 100%;
+    max-width: 100vw;
+    height: auto;
+    display: block;
+  }
+  /* 加速按钮在小屏上放大一些，便于按压 */
+  #boostBtn {
+    padding: 12px 28px;
+    font-size: 1.05em;
+  }
+  /* 计分板在手机上紧凑一些 */
+  .scoreItem { font-size: 0.78em; padding: 4px 8px; }
+  #lbBody { max-height: 240px; }
+  /* 死亡/胜利弹窗在小屏上铺满 */
+  .deathMsg, .winMsg { padding: 20px 22px; }
+  .deathMsg h2, .winMsg h2 { font-size: 1.4em; }
 }

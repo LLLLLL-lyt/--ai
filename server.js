@@ -452,6 +452,16 @@ wss.on('connection', (ws) => {
           if (dir.x !== 0 && dir.y !== 0) return;
           const mag = Math.abs(dir.x) + Math.abs(dir.y);
           if (mag !== 1) return;
+          // 防止反向：新方向不能与即将执行的方向相反
+          // 用 nextDirection 而非 direction，防止快速连按导致反向通过检查
+          if (dir.x === -snake.nextDirection.x && dir.y === -snake.nextDirection.y) return;
+          // 防止快速按键导致蛇头撞向脖子：
+          // 计算新头部位置，检查是否与脖子（body[1]）重叠
+          if (snake.body.length >= 2) {
+            const neck = snake.body[1];
+            const head = snake.body[0];
+            if (head.x + dir.x === neck.x && head.y + dir.y === neck.y) return;
+          }
           snake.nextDirection = { x: dir.x, y: dir.y };
         }
         break;

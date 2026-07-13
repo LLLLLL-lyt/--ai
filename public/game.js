@@ -12,6 +12,9 @@ const scoreList = document.getElementById('scoreList');
 const deathOverlay = document.getElementById('deathOverlay');
 const deathScore = document.getElementById('deathScore');
 const deathRank = document.getElementById('deathRank');
+const respawnCountdown = document.getElementById('respawnCountdown');
+const continueBtn = document.getElementById('continueBtn');
+const returnBtn = document.getElementById('returnBtn');
 const restartBtn = document.getElementById('restartBtn');
 const winOverlay = document.getElementById('winOverlay');
 const winScore = document.getElementById('winScore');
@@ -168,6 +171,66 @@ document.addEventListener('keyup', (e) => {
     if (ws && connected) ws.send(JSON.stringify({ type: 'boost', active: false }));
   }
 });
+
+// ==================== 触摸控制（移动端滑动改变方向） ====================
+let touchStart = null;
+const SWIPE_THRESHOLD = 20;  // 最小滑动距离（像素）
+
+function sendDirection(dir) {
+  if (!ws || !connected || !myPlayerId) return;
+  ws.send(JSON.stringify({ type: 'direction', direction: dir }));
+}
+
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  if (e.touches.length === 1) {
+    touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: Date.now() };
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchmove', (e) => {
+  e.preventDefault();  // 阻止页面滚动/缩放
+}, { passive: false });
+
+canvas.addEventListener('touchend', (e) => {
+  e.preventDefault();
+  if (!touchStart) return;
+  if (e.changedTouches.length === 0) { touchStart = null; return; }
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStart.x;
+  const dy = t.clientY - touchStart.y;
+  touchStart = null;
+
+  // 轻触不算滑动，不改变方向
+  if (Math.abs(dx) < SWIPE_THRESHOLD && Math.abs(dy) < SWIPE_THRESHOLD) return;
+
+  let dir;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    dir = { x: dx > 0 ? 1 : -1, y: 0 };
+  } else {
+    dir = { x: 0, y: dy > 0 ? 1 : -1 };
+  }
+  sendDirection(dir);
+}, { passive: false });
+
+canvas.addEventListener('touchcancel', () => { touchStart = null; }, { passive: false });
+
+// ==================== 加速按钮（移动端 + 桌面端均可） ====================
+const boostBtn = document.getElementById('boostBtn');
+function setBoost(active) {
+  if (!ws || !connected) return;
+  ws.send(JSON.stringify({ type: 'boost', active }));
+  if (active) boostBtn.classList.add('active');
+  else boostBtn.classList.remove('active');
+}
+// 触摸
+boostBtn.addEventListener('touchstart', (e) => { e.preventDefault(); setBoost(true); }, { passive: false });
+boostBtn.addEventListener('touchend', (e) => { e.preventDefault(); setBoost(false); }, { passive: false });
+boostBtn.addEventListener('touchcancel', (e) => { e.preventDefault(); setBoost(false); }, { passive: false });
+// 鼠标
+boostBtn.addEventListener('mousedown', () => setBoost(true));
+boostBtn.addEventListener('mouseup', () => setBoost(false));
+boostBtn.addEventListener('mouseleave', () => setBoost(false));
 
 // ==================== 排行榜标签页 ====================
 tabBtns.forEach(btn => {
@@ -539,33 +602,92 @@ function updateLeaderboardUI() {
 }
 
 // ==================== 游戏结束检测 ====================
+let lastKnownScore = 0;   // 记录最后一次已知分数，用于房间重置时显示
+let lastKnownKills = 0;
+
 function checkGameOver() {
   if (!gameState || !myPlayerId || gameOverTriggered) return;
   const me = gameState.players[myPlayerId];
-  if (!me) return;
-
   const players = Object.values(gameState.players);
-  const totalScore = me.score + me.kills * 50;
 
-  if (!me.alive) {
+  // 更新最后已知分数
+  if (me) {
+    lastKnownScore = me.score;
+    lastKnownKills = me.kills;
+  }
+
+  const totalScore = (me ? me.score : lastKnownScore) + (me ? me.kills : lastKnownKills) * 50;
+
+  if (me && !me.alive) {
+    // 情况1：玩家本人还在状态中，但已死亡 → 弹出淘汰提示
     gameOverTriggered = true;
     deathScore.textContent = `你的得分: ${totalScore} 分`;
     const rank = players.filter(p => (p.score + p.kills * 50) > totalScore).length + 1;
     deathRank.textContent = `排名: 第 ${rank} 名`;
     deathOverlay.classList.remove('hidden');
     stopRenderLoop();
-  } else if (players.filter(p => p.alive).length === 1 && players.length >= 2) {
-    // 胜利保持简单：重新加载
-    gameOverTriggered = true;
-    winScore.textContent = `你的得分: ${totalScore} 分`;
-    winOverlay.classList.remove('hidden');
-    stopRenderLoop();
+    startRespawnCountdown();
+  } else if (!me && prevGameState && prevGameState.players && prevGameState.players[myPlayerId]) {
+    // 情况2：玩家之前在状态中，但现在消失了 → 说明房间因全员死亡重置了
+    // 此时也应弹出淘汰提示，避免画面"卡死"
+    const prevMe = prevGameState.players[myPlayerId];
+    if (prevMe && prevMe.alive) {
+      gameOverTriggered = true;
+      deathScore.textContent = `你的得分: ${totalScore} 分`;
+      const rank = players.filter(p => (p.score + p.kills * 50) > totalScore).length + 1;
+      deathRank.textContent = `排名: 第 ${rank} 名`;
+      deathOverlay.classList.remove('hidden');
+      stopRenderLoop();
+      startRespawnCountdown();
+    }
   }
+  // 注意：不再因为"只剩自己存活"就立即结束游戏。
+  // 这样击败其他玩家后仍可继续吃食物、等新玩家加入，直到自己被淘汰为止。
+}
+
+// ==================== 死亡复活倒计时 ====================
+const RESPAWN_DELAY = 3;  // 死亡后等待秒数
+let respawnTimer = null;
+let respawnSecondsLeft = 0;
+
+function startRespawnCountdown() {
+  respawnSecondsLeft = RESPAWN_DELAY;
+  continueBtn.disabled = true;
+  continueBtn.textContent = `继续游戏 (${respawnSecondsLeft}s)`;
+  respawnCountdown.textContent = `${respawnSecondsLeft} 秒后可复活...`;
+
+  respawnTimer = setInterval(() => {
+    respawnSecondsLeft--;
+    if (respawnSecondsLeft <= 0) {
+      clearInterval(respawnTimer);
+      respawnTimer = null;
+      continueBtn.disabled = false;
+      continueBtn.textContent = '继续游戏';
+      respawnCountdown.textContent = '可以复活了！';
+    } else {
+      continueBtn.textContent = `继续游戏 (${respawnSecondsLeft}s)`;
+      respawnCountdown.textContent = `${respawnSecondsLeft} 秒后可复活...`;
+    }
+  }, 1000);
+}
+
+function clearRespawnCountdown() {
+  if (respawnTimer) {
+    clearInterval(respawnTimer);
+    respawnTimer = null;
+  }
+  respawnCountdown.textContent = '';
+  continueBtn.disabled = false;
+  continueBtn.textContent = '继续游戏';
 }
 
 // ==================== 重新开始（在当前对局中重生） ====================
 function continueGame() {
+  if (continueBtn.disabled) return;  // 倒计时未结束，不允许复活
+  clearRespawnCountdown();
   gameOverTriggered = false;
+  lastKnownScore = 0;
+  lastKnownKills = 0;
   prevGameState = null;
   baseRealTime = 0;   // 重置时钟基准
   baseTick = 0;
@@ -578,6 +700,7 @@ function continueGame() {
 
 // ==================== 返回大厅 ====================
 function returnToLobby() {
+  clearRespawnCountdown();
   returning = true;
   gameOverTriggered = false;
   connected = false;

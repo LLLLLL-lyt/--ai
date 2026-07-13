@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>贪吃蛇大作战</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -17,7 +17,8 @@
       <div class="joinForm">
         <input type="text" id="nameInput" placeholder="输入你的昵称..." maxlength="10" autocomplete="off">
         <button id="joinBtn">加入战斗</button>
-        <p class="hint">使用 方向键/WASD 移动 | 空格键 加速</p>
+        <p class="hint">电脑：方向键/WASD 移动 · 空格键 加速</p>
+        <p class="hint">手机：在画面上滑动改变方向 · 按住加速按钮加速</p>
       </div>
       <div class="rules">
         <h3>游戏规则</h3>
@@ -47,8 +48,9 @@
                 <h2>你被淘汰了！</h2>
                 <p id="deathScore"></p>
                 <p id="deathRank"></p>
+                <p id="respawnCountdown" class="respawnCountdown"></p>
                 <div class="deathBtns">
-                  <button id="continueBtn">继续游戏</button>
+                  <button id="continueBtn" disabled>继续游戏</button>
                   <button id="returnBtn">返回大厅</button>
                 </div>
               </div>
@@ -62,10 +64,16 @@
               </div>
             </div>
           </div>
-          <!-- 操作提示 -->
+          <!-- 操作提示 + 加速按钮 -->
           <div id="controls">
-            <span class="key">↑↓←→</span> 移动 &nbsp;|&nbsp;
-            <span class="key">空格</span> 加速
+            <span class="controlHint desktop-only">
+              <span class="key">↑↓←→</span> 移动 &nbsp;|&nbsp;
+              <span class="key">空格</span> 加速
+            </span>
+            <span class="controlHint mobile-only">
+              在画面上滑动改变方向
+            </span>
+            <button id="boostBtn" type="button">⚡ 加速</button>
           </div>
         </div>
 
